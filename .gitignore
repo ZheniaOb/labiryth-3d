@@ -1,5 +1,9 @@
 # Root of the repo. Project-specific rules (node_modules, dist, logs) live in labiryth3D/.gitignore.
 
+# Personal study notes (kept locally only)
+TASKS.md
+TS_CHEATSHEET.md
+
 # Windows
 Thumbs.db
 desktop.ini
