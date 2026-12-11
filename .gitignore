@@ -1,0 +1,15 @@
+# Root of the repo. Project-specific rules (node_modules, dist, logs) live in labiryth3D/.gitignore.
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Env files with secrets (for the WebSocket server later)
+.env
+.env.*
+!.env.example
