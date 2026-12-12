@@ -6,6 +6,8 @@ export type PxPos = { left: number; top: number };
 
 export type Faces = { n: boolean; s: boolean; w: boolean; e: boolean };
 
+export type Point = { x: number; y: number };
+
 export function findChar(rows: string[], ch: string): Cell | null {
   for (let y = 0; y < rows.length; y++) {
     for (let x = 0; x < rows[y].length; x++) {
@@ -58,4 +60,11 @@ export function cellToPx(c: Cell): PxPos {
   const top = c.y * CELL;
 
   return { left, top };
+}
+
+export function cellCenter(c: Cell): Point {
+  const x = c.x * CELL + CELL / 2;
+  const y = c.y * CELL + CELL / 2;
+
+  return {x, y};
 }

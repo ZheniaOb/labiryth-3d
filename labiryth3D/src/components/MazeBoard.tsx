@@ -1,10 +1,21 @@
-import { CELL } from "../game/config";
+import { CELL, BASE_TILT } from "../game/config";
 import { MazeWall } from "./MazeWall";
-import { findWalls, findChar, cellToPx, wallFaces } from "../game/maze";
+import { GameBall } from "./GameBall";
+import {
+  findWalls,
+  findChar,
+  cellToPx,
+  wallFaces,
+  type Point,
+} from "../game/maze";
 
-type MazeBoardProps = { rows: string[]; tilt: { x: number; y: number }};
+type MazeBoardProps = {
+  rows: string[];
+  tilt: { x: number; y: number };
+  ball: Point;
+};
 
-export function MazeBoard({ rows, tilt}: MazeBoardProps) {
+export function MazeBoard({ rows, tilt, ball }: MazeBoardProps) {
   const blockWidth = rows[0].length * CELL;
   const blockHeight = rows.length * CELL;
 
@@ -18,13 +29,20 @@ export function MazeBoard({ rows, tilt}: MazeBoardProps) {
         height: blockHeight,
         background: "white",
         position: "relative",
-        transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+        transform: `rotateX(${BASE_TILT + tilt.x}deg) rotateY(${tilt.y}deg)`,
         transformStyle: "preserve-3d",
       }}
     >
       {walls.map((w) => (
-        <MazeWall faces={wallFaces(rows, w.x, w.y)} key={`${w.x}: ${w.y}`} x={w.x} y={w.y}  />
+        <MazeWall
+          faces={wallFaces(rows, w.x, w.y)}
+          key={`${w.x}: ${w.y}`}
+          x={w.x}
+          y={w.y}
+        />
       ))}
+
+      <GameBall {...ball} />
 
       {exit && (
         <div
