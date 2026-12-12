@@ -1,10 +1,10 @@
 import { CELL } from "../game/config";
 import { MazeWall } from "./MazeWall";
-import { findWalls, findChar, cellToPx } from "../game/maze";
+import { findWalls, findChar, cellToPx, wallFaces } from "../game/maze";
 
-type MazeBoardProps = { rows: string[] };
+type MazeBoardProps = { rows: string[]; tilt: { x: number; y: number }};
 
-export function MazeBoard({ rows }: MazeBoardProps) {
+export function MazeBoard({ rows, tilt}: MazeBoardProps) {
   const blockWidth = rows[0].length * CELL;
   const blockHeight = rows.length * CELL;
 
@@ -18,10 +18,12 @@ export function MazeBoard({ rows }: MazeBoardProps) {
         height: blockHeight,
         background: "white",
         position: "relative",
+        transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+        transformStyle: "preserve-3d",
       }}
     >
       {walls.map((w) => (
-        <MazeWall key={`${w.x}: ${w.y}`} x={w.x} y={w.y} />
+        <MazeWall faces={wallFaces(rows, w.x, w.y)} key={`${w.x}: ${w.y}`} x={w.x} y={w.y}  />
       ))}
 
       {exit && (
@@ -31,9 +33,9 @@ export function MazeBoard({ rows }: MazeBoardProps) {
             width: CELL,
             ...cellToPx(exit),
             height: CELL,
-            border: '4px solid #ff5a1f',
-            borderRadius: '50%',
-            boxSizing: 'border-box'
+            border: "4px solid #ff5a1f",
+            borderRadius: "50%",
+            boxSizing: "border-box",
           }}
         />
       )}

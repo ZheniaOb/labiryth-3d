@@ -1,7 +1,10 @@
 import { CELL } from "./config";
 
-
 export type Cell = { x: number; y: number };
+
+export type PxPos = { left: number; top: number };
+
+export type Faces = { n: boolean; s: boolean; w: boolean; e: boolean };
 
 export function findChar(rows: string[], ch: string): Cell | null {
   for (let y = 0; y < rows.length; y++) {
@@ -11,6 +14,7 @@ export function findChar(rows: string[], ch: string): Cell | null {
       }
     }
   }
+
   return null;
 }
 
@@ -18,14 +22,17 @@ export function isWall(rows: string[], x: number, y: number): boolean {
   if (y < 0 || y >= rows.length) {
     return true;
   }
+
   if (x < 0 || x >= rows[y].length) {
     return true;
   }
+
   return rows[y][x] === "#";
 }
 
 export function findWalls(rows: string[]): Cell[] {
   const walls: Cell[] = [];
+
   for (let y = 0; y < rows.length; y++) {
     for (let x = 0; x < rows[y].length; x++) {
       if (rows[y][x] === "#") {
@@ -33,10 +40,20 @@ export function findWalls(rows: string[]): Cell[] {
       }
     }
   }
+
   return walls;
 }
 
-export function cellToPx(c: Cell): { left: number; top: number } {
+export function wallFaces(rows: string[], x: number, y: number): Faces {
+  return {
+    n: !isWall(rows, x, y - 1),
+    s: !isWall(rows, x, y + 1),
+    w: !isWall(rows, x - 1, y),
+    e: !isWall(rows, x + 1, y),
+  };
+}
+
+export function cellToPx(c: Cell): PxPos {
   const left = c.x * CELL;
   const top = c.y * CELL;
 
