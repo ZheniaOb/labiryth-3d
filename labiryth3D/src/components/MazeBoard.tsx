@@ -8,10 +8,11 @@ import {
   wallFaces,
   type Point,
 } from "../game/maze";
+import type { Tilt } from "../game/physics";
 
 type MazeBoardProps = {
   rows: string[];
-  tilt: { x: number; y: number };
+  tilt: Tilt;
   ball: Point;
 };
 
