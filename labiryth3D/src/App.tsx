@@ -63,9 +63,11 @@ function App() {
 
   useEffect(() => {
     let last = performance.now();
+
     if (won) {
       return;
     }
+
     function frame(now: number) {
       // const dt = (now - last) / 1000;
       const dt = Math.min((now - last) / 1000, 0.05);

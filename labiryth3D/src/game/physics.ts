@@ -15,14 +15,17 @@ export function hitsWall(rows: string[], p: Point): boolean {
     x: p.x - BALL_R,
     y: p.y - BALL_R,
   });
+
   const topRight = pxToCell({
     x: p.x + BALL_R,
     y: p.y - BALL_R,
   });
+
   const bottomLeft = pxToCell({
     x: p.x - BALL_R,
     y: p.y + BALL_R,
   });
+
   const bottomRight = pxToCell({
     x: p.x + BALL_R,
     y: p.y + BALL_R,
