@@ -1,13 +1,14 @@
-import type { Level } from "../game/levels";
+import { LEVELS, type Level } from "../game/levels";
 import { findChar, cellCenter, pxToCell } from "../game/maze.ts";
 import { MazeBoard } from "./MazeBoard.tsx";
 import { useState, useEffect, useRef } from "react";
 import { MAX_TILT } from "../game/config.ts";
 import { moveBall } from "../game/physics.ts";
+import { Link } from "react-router";
 
-type GameProps = { level: Level };
+type GameProps = { level: Level; levelNumber: number };
 
-export function Game({ level }: GameProps) {
+export function Game({ level, levelNumber }: GameProps) {
   const start = findChar(level.rows, "S");
   const exit = findChar(level.rows, "E");
   const startPx = cellCenter(start ?? { x: 1, y: 1 });
@@ -100,6 +101,11 @@ export function Game({ level }: GameProps) {
       {won && (
         <div>
           <h2>Meta!</h2>
+          <Link to={`/`}>Home</Link>
+          {LEVELS.length > levelNumber && (
+            <Link to={`/game/${levelNumber + 1}`}>Następny poziom</Link>
+          )}
+
           <p>time: {time.toFixed(1)} s</p>
           <button
             onClick={() => {
