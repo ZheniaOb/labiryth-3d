@@ -1,0 +1,121 @@
+import type { Level } from "../game/levels";
+import { findChar, cellCenter, pxToCell } from "../game/maze.ts";
+import { MazeBoard } from "./MazeBoard.tsx";
+import { useState, useEffect, useRef } from "react";
+import { MAX_TILT } from "../game/config.ts";
+import { moveBall } from "../game/physics.ts";
+
+type GameProps = { level: Level };
+
+export function Game({ level }: GameProps) {
+  const start = findChar(level.rows, "S");
+  const exit = findChar(level.rows, "E");
+  const startPx = cellCenter(start ?? { x: 1, y: 1 });
+
+  const [ball, setBall] = useState(startPx);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [fps, setFps] = useState(0);
+  const [time, setTime] = useState(0);
+  const tiltRef = useRef(tilt);
+
+  const ballCell = pxToCell(ball);
+  const won = exit !== null && ballCell.x === exit.x && ballCell.y === exit.y;
+
+  useEffect(() => {
+    tiltRef.current = tilt;
+  }, [tilt]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft") {
+        setTilt((prev) => ({ ...prev, y: -MAX_TILT }));
+      }
+
+      if (e.key === "ArrowRight") {
+        setTilt((prev) => ({ ...prev, y: MAX_TILT }));
+      }
+
+      if (e.key === "ArrowDown") {
+        setTilt((prev) => ({ ...prev, x: -MAX_TILT }));
+      }
+
+      if (e.key === "ArrowUp") {
+        setTilt((prev) => ({ ...prev, x: MAX_TILT }));
+      }
+    }
+
+    function onKeyUp(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        setTilt((prev) => ({ ...prev, y: 0 }));
+      }
+
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        setTilt((prev) => ({ ...prev, x: 0 }));
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    let last = performance.now();
+
+    if (won) {
+      return;
+    }
+
+    function frame(now: number) {
+      // const dt = (now - last) / 1000;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      setTime((t) => t + dt);
+      setBall((prev) => moveBall(level.rows, prev, tiltRef.current, dt));
+      last = now;
+      setFps(Math.round(1 / dt));
+      id = requestAnimationFrame(frame);
+    }
+
+    let id = requestAnimationFrame(frame);
+
+    return () => cancelAnimationFrame(id);
+  }, [won, level.rows]);
+
+  return (
+    <>
+      <h1>Labirynt 3D</h1>
+      <h2>{level.name}</h2>
+      <p>
+        {start
+          ? `pozycja początkowa ${start.x},${start.y}`
+          : `nie ma pozycji początkowej`}
+      </p>
+      <p>
+        time: {time.toFixed(1)} s --- fps:{fps}
+      </p>
+      {won && (
+        <div>
+          <h2>Meta!</h2>
+          <p>time: {time.toFixed(1)} s</p>
+          <button
+            onClick={() => {
+              setBall(startPx);
+              setTime(0);
+            }}
+          >
+            Jeszcze raz
+          </button>
+        </div>
+      )}
+      <div
+        style={{ perspective: 1000, display: "flex", justifyContent: "center" }}
+      >
+        <MazeBoard rows={level.rows} ball={ball} tilt={tilt} />
+      </div>
+    </>
+  );
+}
