@@ -1,16 +1,23 @@
 import { LEVELS } from "./game/levels.ts";
-import { findChar, cellCenter } from "./game/maze.ts";
+import { findChar, cellCenter, pxToCell } from "./game/maze.ts";
 import { MazeBoard } from "./components/MazeBoard.tsx";
 import { useState, useEffect, useRef } from "react";
 import { MAX_TILT } from "./game/config.ts";
-import { stepBall } from "./game/physics.ts";
+import { moveBall } from "./game/physics.ts";
 
 function App() {
   const start = findChar(LEVELS[0].rows, "S");
-  const [ball, setBall] = useState(cellCenter(start ?? { x: 1, y: 1 }));
+  const exit = findChar(LEVELS[0].rows, "E");
+  const startPx = cellCenter(start ?? { x: 1, y: 1 });
+
+  const [ball, setBall] = useState(startPx);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [fps, setFps] = useState(0);
+  const [time, setTime] = useState(0);
   const tiltRef = useRef(tilt);
+
+  const ballCell = pxToCell(ball);
+  const won = exit !== null && ballCell.x === exit.x && ballCell.y === exit.y;
 
   useEffect(() => {
     tiltRef.current = tilt;
@@ -56,10 +63,14 @@ function App() {
 
   useEffect(() => {
     let last = performance.now();
-
+    if (won) {
+      return;
+    }
     function frame(now: number) {
-      const dt = (now - last) / 1000;
-      setBall((prev) => stepBall(prev, tiltRef.current, dt));
+      // const dt = (now - last) / 1000;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      setTime((t) => t + dt);
+      setBall((prev) => moveBall(LEVELS[0].rows, prev, tiltRef.current, dt));
       last = now;
       setFps(Math.round(1 / dt));
       id = requestAnimationFrame(frame);
@@ -68,7 +79,7 @@ function App() {
     let id = requestAnimationFrame(frame);
 
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [won]);
 
   return (
     <>
@@ -79,7 +90,23 @@ function App() {
           ? `pozycja początkowa ${start.x},${start.y}`
           : `nie ma pozycji początkowej`}
       </p>
-      <p>Fps: {fps}</p>
+      <p>
+        time: {time.toFixed(1)} s --- fps:{fps}
+      </p>
+      {won && (
+        <div>
+          <h2>Meta!</h2>
+          <p>time: {time.toFixed(1)} s</p>
+          <button
+            onClick={() => {
+              setBall(startPx);
+              setTime(0);
+            }}
+          >
+            Jeszcze raz
+          </button>
+        </div>
+      )}
       <div
         style={{ perspective: 1000, display: "flex", justifyContent: "center" }}
       >

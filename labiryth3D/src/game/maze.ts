@@ -66,5 +66,12 @@ export function cellCenter(c: Cell): Point {
   const x = c.x * CELL + CELL / 2;
   const y = c.y * CELL + CELL / 2;
 
-  return {x, y};
+  return { x, y };
+}
+
+export function pxToCell(p: Point): Cell {
+  const x = Math.floor(p.x / CELL);
+  const y = Math.floor(p.y / CELL);
+
+  return { x, y };
 }
