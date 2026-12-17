@@ -5,6 +5,9 @@ import { useState, useEffect, useRef } from "react";
 import { MAX_TILT } from "../game/config.ts";
 import { moveBall } from "../game/physics.ts";
 import { Link } from "react-router";
+import { useAppDispatch, useAppSelector } from "../store/store.ts";
+import { levelFinished } from "../store/recordsSlice.ts";
+import { formatRecord } from "../game/format.ts";
 
 type GameProps = { level: Level; levelNumber: number };
 
@@ -12,6 +15,8 @@ export function Game({ level, levelNumber }: GameProps) {
   const start = findChar(level.rows, "S");
   const exit = findChar(level.rows, "E");
   const startPx = cellCenter(start ?? { x: 1, y: 1 });
+  const dispatch = useAppDispatch();
+  const record = useAppSelector((state) => state.records.best[level.name]);
 
   const [ball, setBall] = useState(startPx);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -86,6 +91,12 @@ export function Game({ level, levelNumber }: GameProps) {
     return () => cancelAnimationFrame(id);
   }, [won, level.rows]);
 
+  useEffect(() => {
+    if (won) {
+      dispatch(levelFinished({ levelName: level.name, time }));
+    }
+  }, [won, time, dispatch, level.name]);
+
   return (
     <>
       <h1>Labirynt 3D</h1>
@@ -102,11 +113,13 @@ export function Game({ level, levelNumber }: GameProps) {
         <div>
           <h2>Meta!</h2>
           <Link to={`/`}>Home</Link>
+          {" · · · "}
           {LEVELS.length > levelNumber && (
             <Link to={`/game/${levelNumber + 1}`}>Następny poziom</Link>
           )}
 
           <p>time: {time.toFixed(1)} s</p>
+         <p>{record === time ? 'Nowy rekord!' : formatRecord(record)}</p> 
           <button
             onClick={() => {
               setBall(startPx);
