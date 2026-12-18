@@ -8,6 +8,7 @@ import { Link } from "react-router";
 import { useAppDispatch, useAppSelector } from "../store/store.ts";
 import { levelFinished } from "../store/recordsSlice.ts";
 import { formatRecord } from "../game/format.ts";
+import { socketUrl, ROOM_ID, parseTilt} from "../net/room.ts";
 
 type GameProps = { level: Level; levelNumber: number };
 
@@ -97,10 +98,26 @@ export function Game({ level, levelNumber }: GameProps) {
     }
   }, [won, time, dispatch, level.name]);
 
+  useEffect(() => {
+    const socket = new WebSocket(socketUrl(ROOM_ID));
+
+    socket.onmessage = (e) => {
+
+      const message = parseTilt(String(e.data))
+
+      if(message !== null) {
+        setTilt(message);
+      }
+    };
+
+    return () => socket.close();
+  }, []);
+
   return (
     <>
       <h1>Labirynt 3D</h1>
       <h2>{level.name}</h2>
+      <p>Pokój {ROOM_ID}</p>
       <p>
         {start
           ? `pozycja początkowa ${start.x},${start.y}`
@@ -119,7 +136,7 @@ export function Game({ level, levelNumber }: GameProps) {
           )}
 
           <p>time: {time.toFixed(1)} s</p>
-         <p>{record === time ? 'Nowy rekord!' : formatRecord(record)}</p> 
+          <p>{record === time ? "Nowy rekord!" : formatRecord(record)}</p>
           <button
             onClick={() => {
               setBall(startPx);
