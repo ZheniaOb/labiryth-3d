@@ -102,7 +102,7 @@ export function Game({ level, levelNumber }: GameProps) {
     const socket = new WebSocket(socketUrl(ROOM_ID));
 
     socket.onmessage = (e) => {
-
+      
       const message = parseTilt(String(e.data))
 
       if(message !== null) {
