@@ -23,6 +23,7 @@ export function Game({ level, levelNumber }: GameProps) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [fps, setFps] = useState(0);
   const [time, setTime] = useState(0);
+  const [phoneConnected, setPhoneConnected] = useState(false);
   const tiltRef = useRef(tilt);
 
   const ballCell = pxToCell(ball);
@@ -107,6 +108,7 @@ export function Game({ level, levelNumber }: GameProps) {
 
       if(message !== null) {
         setTilt(message);
+        setPhoneConnected(true);
       }
     };
 
@@ -117,7 +119,7 @@ export function Game({ level, levelNumber }: GameProps) {
     <>
       <h1>Labirynt 3D</h1>
       <h2>{level.name}</h2>
-      <p>Pokój {ROOM_ID}</p>
+      <p>{phoneConnected ? 'Telefon połączony' : `Telefon: otwórz /controller/${ROOM_ID}`}</p>
       <p>
         {start
           ? `pozycja początkowa ${start.x},${start.y}`
