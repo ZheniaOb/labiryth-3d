@@ -4,13 +4,34 @@ import { socketUrl } from "../net/room";
 import { type Orientation, phoneTilt } from "../game/phone";
 import { type Tilt } from "../game/physics";
 
-type Status = "łączenie…" | "połączono" | "rozłączono";
+type Status = "łączenie…" | "połączono" | "rozłączono" | "Brak zgody na czujniki";
+
+type IosOrientationEvent = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
+
+
 
 export function ControllerPage() {
   const [tilt, setTilt] = useState<Tilt>({ x: 0, y: 0 });
   const { roomId } = useParams();
   const [status, setStatus] = useState<Status>("łączenie…");
   const baseRef = useRef<Orientation | null>(null);
+
+async function onEnableSensors() {
+  const ios: IosOrientationEvent = DeviceOrientationEvent;
+
+  if(ios.requestPermission === undefined) {
+    return
+  }
+
+  const answer = await ios.requestPermission();
+
+  if(answer !== 'granted') {
+    setStatus('Brak zgody na czujniki')
+  }
+}
+
   useEffect(() => {
     if (roomId === undefined) {
       return;
@@ -57,6 +78,7 @@ export function ControllerPage() {
       >
         Kalibruj
       </button>
+      <button onClick={onEnableSensors}>Włącz czujniki</button>
     </div>
   );
 }
